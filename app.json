@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "jamdani-app",
+    "name": "Amader Golpo",
     "slug": "jamdani-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -17,7 +17,9 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.hridoysardar.amadergolpo",
+      "versionCode": 1
     },
     "web": {
       "output": "server",
@@ -38,6 +40,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "d4d13468-16b8-43a8-b3be-7d1ac654d6a0"
+      }
     }
   }
 }
