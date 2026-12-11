@@ -4,7 +4,7 @@
     "slug": "jamdani-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/logo.png",
     "scheme": "jamdaniapp",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -12,14 +12,12 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/logo.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.hridoysardar.amadergolpo",
-      "versionCode": 1
+      "versionCode": 2
     },
     "web": {
       "output": "server",

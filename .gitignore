@@ -51,3 +51,6 @@ src/app/*.backup.tsx
 src/app/*.before-*.tsx
 *.save.*
 *.save.*
+
+# Private local payment information
+/paymentDetails.local.js

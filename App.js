@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { bdtToInr, inrToBdt, formatNumber } from "./rates";
+import PAYMENT_TEXT from "./paymentDetails.local";
 
 const C = {
   maroon: "#F6EBE0",   // Primary text
@@ -112,15 +113,13 @@ function Home({ go }) {
         </View>
 
 
-        <TouchableOpacity style={[styles.card, styles.cardAccent]} onPress={() => go("booking")}>
-          <Text style={[styles.cardTitle, { color: "#fff" }]}>Booking confirmed</Text>
+        <TouchableOpacity style={[styles.card, styles.cardAccent]} onPress={() => go("confirmation")}>
+          <Text style={[styles.cardTitle, { color: "#fff" }]}>Confirmation</Text>
+          </TouchableOpacity>
 
-        </TouchableOpacity>
-
-        <TouchableOpacity style={[styles.card, styles.cardAccent]} onPress={() => go("order")}>
-          <Text style={[styles.cardTitle, { color: "#fff" }]}>Order confirmation</Text>
-
-        </TouchableOpacity>
+        <TouchableOpacity style={[styles.card, styles.cardAccent]} onPress={() => go("payment")}>
+          <Text style={[styles.cardTitle, { color: "#fff" }]}>Payment</Text>
+          </TouchableOpacity>
 
         <TouchableOpacity
           style={[
@@ -590,6 +589,114 @@ ${o > 0 ? "" : courierMessage}
 }
 
 
+
+/* ---------- Payment ---------- */
+
+
+const PAYMENT_PEOPLE = [
+  { id: "nayma", name: "Nayma Sultana" },
+  { id: "selim", name: "Selim Hossain" },
+  { id: "shuvo", name: "Shuvo" },
+  { id: "piplu", name: "Piplu Azam" },
+];
+
+function PaymentMenu({ onBack, go }) {
+  const brandText = {
+    color: "#FFFFFF",
+    fontSize: 19,
+    fontWeight: "900",
+    letterSpacing: 0.25,
+    textAlign: "center",
+  };
+
+  const buttonStyle = {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 76,
+    paddingVertical: 18,
+    borderWidth: 1,
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.body}>
+      <Header title="Payment" onBack={onBack} />
+
+      <TouchableOpacity
+        style={[
+          styles.card,
+          buttonStyle,
+          { backgroundColor: "#E2136E", borderColor: "#E2136E" },
+        ]}
+        onPress={() => go("payment-bkash")}
+      >
+        <Text style={brandText}>Bkash Payment</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.card,
+          buttonStyle,
+          { backgroundColor: "#173B67", borderColor: "#D9A441" },
+        ]}
+        onPress={() => go("payment-bank")}
+      >
+        <Text style={brandText}>Bank</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.card,
+          buttonStyle,
+          { backgroundColor: "#E2136E", borderColor: "#E2136E" },
+        ]}
+        onPress={() => go("payment-sendmoney")}
+      >
+        <Text style={brandText}>Bkash Send Money</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.card,
+          buttonStyle,
+          { backgroundColor: "#F6921E", borderColor: "#F6921E" },
+        ]}
+        onPress={() => go("payment-nogod")}
+      >
+        <Text style={brandText}>Nogod</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}
+
+function PaymentAccounts({ onBack, title, type, go }) {
+  const isBank = type === "bank";
+  return (
+    <ScrollView contentContainerStyle={styles.body}>
+      <Header title={title} onBack={onBack} />
+      {PAYMENT_PEOPLE.map((person) => (
+        <TouchableOpacity key={person.id} style={styles.card} onPress={() => go(`${type}-${person.id}`)}>
+          <Text style={styles.cardTitle}>{person.name}</Text>
+          <Text style={styles.cardSub}>{isBank ? "Bank account details" : "Personal Bkash details"}</Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
+}
+
+function PaymentDetail({ onBack, title, text }) {
+  return (
+    <ScrollView contentContainerStyle={styles.body}>
+      <Header title={title} onBack={onBack} />
+      <View style={styles.msgBox}>
+        <Text selectable style={styles.msgText}>{text}</Text>
+      </View>
+      <View style={{ marginTop: 14 }}>
+        <CopyButton text={text} />
+      </View>
+    </ScrollView>
+  );
+}
+
 /* ---------- FedEx Shipping Calculator ---------- */
 
 function FedExScreen({ onBack }) {
@@ -768,16 +875,57 @@ function FedExScreen({ onBack }) {
 
 export default function App() {
   const [screen, setScreen] = useState("home");
-  const back = () => setScreen("home");
+  const back = () => {
+    if (screen === "payment-bank" || screen === "payment-sendmoney" ||
+        screen === "payment-bkash" || screen === "payment-nogod") {
+      setScreen("payment");
+    } else if (screen.startsWith("bank-")) {
+      setScreen("payment-bank");
+    } else if (screen.startsWith("sendMoney-")) {
+      setScreen("payment-sendmoney");
+    } else if (screen === "booking" || screen === "order") {
+      setScreen("confirmation");
+    } else {
+      setScreen("home");
+    }
+  };
+
+  const paymentGo = (next) => setScreen(next);
 
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={C.paper} />
       {screen === "home" && <Home go={setScreen} />}
       {(screen === "bdt2inr" || screen === "inr2bdt") && <Converter mode={screen} onBack={back} />}
+
+      {screen === "confirmation" && (
+        <ScrollView contentContainerStyle={styles.body}>
+          <Header title="Confirmation" onBack={back} />
+          <TouchableOpacity style={[styles.card, styles.cardAccent]} onPress={() => setScreen("booking")}>
+            <Text style={[styles.cardTitle, { color: "#fff" }]}>Booking confirmed</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.card, styles.cardAccent]} onPress={() => setScreen("order")}>
+            <Text style={[styles.cardTitle, { color: "#fff" }]}>Order confirmation</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      )}
+
       {screen === "booking" && <Booking onBack={back} />}
       {screen === "order" && <OrderConfirmation onBack={back} />}
       {screen === "fedex" && <FedExScreen onBack={back} />}
+
+      {screen === "payment" && <PaymentMenu onBack={back} go={paymentGo} />}
+      {screen === "payment-bank" && <PaymentAccounts onBack={back} title="Bank" type="bank" go={paymentGo} />}
+      {screen === "payment-sendmoney" && <PaymentAccounts onBack={back} title="Bkash Send Money" type="sendMoney" go={paymentGo} />}
+      {screen === "payment-bkash" && <PaymentDetail onBack={back} title="Bkash Payment" text={PAYMENT_TEXT.bkash} />}
+      {screen === "payment-nogod" && <PaymentDetail onBack={back} title="Nogod" text={PAYMENT_TEXT.nogod} />}
+
+      {screen.startsWith("bank-") && (
+        <PaymentDetail onBack={back} title={PAYMENT_PEOPLE.find(p => p.id === screen.slice(5))?.name || "Bank"} text={PAYMENT_TEXT.bank[screen.slice(5)]} />
+      )}
+      {screen.startsWith("sendMoney-") && (
+        <PaymentDetail onBack={back} title={PAYMENT_PEOPLE.find(p => p.id === screen.slice(10))?.name || "Bkash Send Money"} text={PAYMENT_TEXT.sendMoney[screen.slice(10)]} />
+      )}
     </View>
   );
 }
